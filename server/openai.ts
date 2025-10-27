@@ -132,9 +132,10 @@ function generateFallbackVideoTags(fileName: string): GeneratedTag[] {
   // Add generic video category tags
   const categoryTags = ['video', 'media'];
   
-  const allWords = [...new Set([...words, ...categoryTags])];
+  const combined = words.concat(categoryTags);
+  const uniqueWords = Array.from(new Set(combined));
   
-  return allWords.slice(0, 10).map(word => ({
+  return uniqueWords.slice(0, 10).map(word => ({
     text: word,
     confidence: 0.5
   }));
