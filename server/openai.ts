@@ -1,0 +1,110 @@
+import OpenAI from "openai";
+
+// This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
+// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+const openai = new OpenAI({
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
+});
+
+export interface GeneratedTag {
+  text: string;
+  confidence?: number;
+}
+
+export async function generateTagsFromText(content: string): Promise<GeneratedTag[]> {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [
+        {
+          role: "system",
+          content: `You are an expert content tagger. Analyze the provided content and generate 5-10 relevant, specific tags that would help with content organization and discoverability. 
+          
+          Rules:
+          - Tags should be concise (1-3 words each)
+          - Focus on key topics, themes, and concepts
+          - Include industry-specific terminology when relevant
+          - Avoid generic tags
+          - Return tags in order of relevance
+          
+          Respond with a JSON object containing an array of tags. Each tag should have:
+          - text: the tag text (lowercase)
+          - confidence: a number between 0 and 1 indicating how confident you are in this tag
+          
+          Format: { "tags": [{"text": "tag name", "confidence": 0.95}] }`
+        },
+        {
+          role: "user",
+          content: `Generate tags for this content:\n\n${content.slice(0, 8000)}`
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 500
+    });
+
+    const result = JSON.parse(response.choices[0].message.content || "{}");
+    
+    if (!result.tags || !Array.isArray(result.tags)) {
+      throw new Error("Invalid response format from AI");
+    }
+
+    return result.tags.slice(0, 10).map((tag: any) => ({
+      text: tag.text || tag.name || String(tag),
+      confidence: typeof tag.confidence === 'number' ? tag.confidence : undefined
+    }));
+  } catch (error) {
+    console.error("Error generating tags:", error);
+    throw new Error("Failed to generate tags using AI");
+  }
+}
+
+// Note: OpenAI Whisper API is not available through Replit AI Integrations
+// For video files, we'll extract text from filename and use GPT-5 to generate contextual tags
+export async function generateTagsFromVideo(fileName: string, fileSize: number): Promise<GeneratedTag[]> {
+  try {
+    // Since Whisper is not available, we'll use a fallback approach
+    // Generate tags based on filename and video metadata
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [
+        {
+          role: "system",
+          content: `You are an expert video content tagger. Based on the video filename and metadata, generate 5-10 relevant tags that would likely describe the video content.
+          
+          Rules:
+          - Infer content type from filename
+          - Include category tags (e.g., "tutorial", "presentation", "interview")
+          - Include topic tags based on filename keywords
+          - Be conservative with confidence scores since you can't see the actual video
+          
+          Respond with a JSON object containing an array of tags. Each tag should have:
+          - text: the tag text (lowercase)
+          - confidence: a number between 0 and 1 (use lower confidence since we can't transcribe)
+          
+          Format: { "tags": [{"text": "tag name", "confidence": 0.6}] }`
+        },
+        {
+          role: "user",
+          content: `Generate tags for this video:\nFilename: ${fileName}\nFile size: ${(fileSize / 1024 / 1024).toFixed(2)} MB`
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 300
+    });
+
+    const result = JSON.parse(response.choices[0].message.content || "{}");
+    
+    if (!result.tags || !Array.isArray(result.tags)) {
+      throw new Error("Invalid response format from AI");
+    }
+
+    return result.tags.slice(0, 10).map((tag: any) => ({
+      text: tag.text || tag.name || String(tag),
+      confidence: typeof tag.confidence === 'number' ? Math.min(tag.confidence, 0.7) : 0.5
+    }));
+  } catch (error) {
+    console.error("Error generating video tags:", error);
+    throw new Error("Failed to generate tags for video");
+  }
+}
