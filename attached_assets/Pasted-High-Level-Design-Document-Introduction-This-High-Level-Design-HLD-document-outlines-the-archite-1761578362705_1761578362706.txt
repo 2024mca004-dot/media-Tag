@@ -1,0 +1,41 @@
+High Level Design Document
+Introduction
+This High Level Design (HLD) document outlines the architecture and core components for MediaTag -
+AI Content Tagger. The purpose of this project is to provide media teams with an open-source tool
+that leverages generative AI to suggest relevant tags for uploaded articles or videos.
+System Architecture Overview
+Architecture Summary:
+MediaTag is a web-based application with a React frontend and a Node.js backend. The backend
+integrates with a generative AI service to analyze uploaded content and generate tag suggestions.
+Component Role
+Web Frontend User interface for uploading content and viewing tag suggestions
+Backend API Handles uploads, invokes AI service, manages user requests
+AI Tagging Engine Processes content and generates tags using generative AI
+Storage Temporarily stores uploaded content and generated tags
+Component Interactions
+Sequence Step Interaction Description
+1 User uploads article/video via Web Frontend
+2 Frontend sends content to Backend API
+3 Backend stores content and invokes AI Tagging Engine
+4 AI Tagging Engine processes content and returns suggested tags to Backend
+5 Backend stores tags and returns them to Frontend
+6 Frontend displays suggested tags to the user
+Data Flow Overview
+Data Flow Source Destination Description
+Content Upload User (Frontend) Backend API User uploads article or video
+Tag Generation Request Backend API AI Engine Backend sends content for tag generation
+Tag Suggestions Response AI Engine Backend API AI returns generated tags
+Tag Display Backend API Frontend Backend sends tags to frontend for display
+Technology Stack
+Layer Technology/Framework
+Frontend React
+Backend Node.js (Express)
+AI Service Generative AI API (e.g., OpenAI, HuggingFace)
+Storage In-memory or file storage (for uploads/tags)
+Scalability & Reliability
+Scalability: Stateless backend enables horizontal scaling; AI service can be swapped for more
+scalable providers as needed.
+Reliability: Input validation and error handling at each layer; temporary storage minimizes data
+persistence risks.
+Security: Basic authentication and file validation to prevent misuse; secure API communication.
+End of Document
