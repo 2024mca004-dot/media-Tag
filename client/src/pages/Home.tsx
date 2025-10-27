@@ -28,7 +28,8 @@ export default function Home() {
       formData.append("file", file);
       
       const response = await apiRequest("POST", "/api/generate-tags", formData);
-      return response;
+      const data = await response.json();
+      return data;
     },
     onSuccess: (data) => {
       setCurrentContentId(data.contentId);
@@ -49,7 +50,8 @@ export default function Home() {
 
   const updateTagsMutation = useMutation({
     mutationFn: async ({ contentId, tags }: { contentId: string; tags: Tag[] }) => {
-      return apiRequest("PATCH", `/api/content/${contentId}/tags`, { tags });
+      const response = await apiRequest("PATCH", `/api/content/${contentId}/tags`, { tags });
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/content", currentContentId] });
@@ -93,7 +95,7 @@ export default function Home() {
   const generateCSV = (tags: Tag[]) => {
     const header = "tag,confidence\n";
     const rows = tags.map(tag => 
-      `"${tag.text}",${tag.confidence ? tag.confidence.toFixed(2) : "N/A"}`
+      `"${tag.text}",${tag.confidence !== undefined ? tag.confidence.toFixed(2) : "N/A"}`
     ).join("\n");
     return header + rows;
   };
@@ -103,7 +105,7 @@ export default function Home() {
       fileName: content.fileName,
       tags: content.tags.map(tag => ({
         text: tag.text,
-        ...(tag.confidence && { confidence: tag.confidence })
+        ...(tag.confidence !== undefined && { confidence: tag.confidence })
       })),
       exportedAt: new Date().toISOString()
     }, null, 2);

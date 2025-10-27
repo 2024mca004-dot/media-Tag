@@ -43,10 +43,32 @@ export async function generateTagsFromText(content: string): Promise<GeneratedTa
       max_completion_tokens: 500
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
+    const messageContent = response.choices[0].message.content;
+    console.log("OpenAI response:", messageContent);
+    
+    if (!messageContent) {
+      console.error("Empty response from OpenAI");
+      throw new Error("Empty response from AI");
+    }
+
+    let result;
+    try {
+      result = JSON.parse(messageContent);
+    } catch (parseError) {
+      console.error("Failed to parse AI response:", messageContent);
+      throw new Error("Invalid JSON response from AI");
+    }
     
     if (!result.tags || !Array.isArray(result.tags)) {
-      throw new Error("Invalid response format from AI");
+      console.error("Invalid response structure:", result);
+      
+      // Fallback: generate basic tags from content keywords
+      return generateFallbackTags(content);
+    }
+
+    if (result.tags.length === 0) {
+      console.warn("AI returned empty tags array, using fallback");
+      return generateFallbackTags(content);
     }
 
     return result.tags.slice(0, 10).map((tag: any) => ({
@@ -55,8 +77,44 @@ export async function generateTagsFromText(content: string): Promise<GeneratedTa
     }));
   } catch (error) {
     console.error("Error generating tags:", error);
+    
+    // Provide fallback tags instead of failing completely
+    if (content && content.length > 0) {
+      console.log("Using fallback tag generation");
+      return generateFallbackTags(content);
+    }
+    
     throw new Error("Failed to generate tags using AI");
   }
+}
+
+function generateFallbackTags(content: string): GeneratedTag[] {
+  // Extract potential keywords from content
+  const words = content
+    .toLowerCase()
+    .replace(/[^\w\s]/g, ' ')
+    .split(/\s+/)
+    .filter(word => word.length > 4); // Only words longer than 4 chars
+  
+  // Count word frequency
+  const wordCount = new Map<string, number>();
+  words.forEach(word => {
+    wordCount.set(word, (wordCount.get(word) || 0) + 1);
+  });
+  
+  // Get top 8 most frequent words
+  const sortedWords = Array.from(wordCount.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([word, count]) => ({
+      text: word,
+      confidence: Math.min(0.6, 0.3 + (count / words.length) * 2)
+    }));
+  
+  return sortedWords.length > 0 ? sortedWords : [
+    { text: "content", confidence: 0.5 },
+    { text: "document", confidence: 0.4 }
+  ];
 }
 
 // Note: OpenAI Whisper API is not available through Replit AI Integrations

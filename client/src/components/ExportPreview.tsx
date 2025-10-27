@@ -17,7 +17,7 @@ export function ExportPreview({ tags, fileName, onExport }: ExportPreviewProps) 
   const generateCSV = () => {
     const header = "tag,confidence\n";
     const rows = tags.map(tag => 
-      `"${tag.text}",${tag.confidence ? tag.confidence.toFixed(2) : "N/A"}`
+      `"${tag.text}",${tag.confidence !== undefined ? tag.confidence.toFixed(2) : "N/A"}`
     ).join("\n");
     return header + rows;
   };
@@ -27,7 +27,7 @@ export function ExportPreview({ tags, fileName, onExport }: ExportPreviewProps) 
       fileName,
       tags: tags.map(tag => ({
         text: tag.text,
-        ...(tag.confidence && { confidence: tag.confidence })
+        ...(tag.confidence !== undefined && { confidence: tag.confidence })
       })),
       exportedAt: new Date().toISOString()
     }, null, 2);
