@@ -117,6 +117,29 @@ function generateFallbackTags(content: string): GeneratedTag[] {
   ];
 }
 
+// Fallback tag generation from video filename
+function generateFallbackVideoTags(fileName: string): GeneratedTag[] {
+  console.log("Using fallback tag generation for video");
+  
+  // Extract meaningful words from filename
+  const baseName = fileName.replace(/\.[^/.]+$/, ''); // remove extension
+  const words = baseName
+    .split(/[-_\s.]+/)
+    .filter(word => word.length > 2)
+    .map(word => word.toLowerCase())
+    .slice(0, 8);
+  
+  // Add generic video category tags
+  const categoryTags = ['video', 'media'];
+  
+  const allWords = [...new Set([...words, ...categoryTags])];
+  
+  return allWords.slice(0, 10).map(word => ({
+    text: word,
+    confidence: 0.5
+  }));
+}
+
 // Note: OpenAI Whisper API is not available through Replit AI Integrations
 // For video files, we'll extract text from filename and use GPT-5 to generate contextual tags
 export async function generateTagsFromVideo(fileName: string, fileSize: number): Promise<GeneratedTag[]> {
@@ -151,10 +174,18 @@ export async function generateTagsFromVideo(fileName: string, fileSize: number):
       max_completion_tokens: 300
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
+    const content = response.choices[0].message.content;
     
-    if (!result.tags || !Array.isArray(result.tags)) {
-      throw new Error("Invalid response format from AI");
+    if (!content || content.trim() === '') {
+      console.log("Empty response from OpenAI for video");
+      return generateFallbackVideoTags(fileName);
+    }
+
+    const result = JSON.parse(content);
+    
+    if (!result.tags || !Array.isArray(result.tags) || result.tags.length === 0) {
+      console.log("Invalid response format from AI for video");
+      return generateFallbackVideoTags(fileName);
     }
 
     return result.tags.slice(0, 10).map((tag: any) => ({
@@ -163,6 +194,7 @@ export async function generateTagsFromVideo(fileName: string, fileSize: number):
     }));
   } catch (error) {
     console.error("Error generating video tags:", error);
-    throw new Error("Failed to generate tags for video");
+    // Use fallback instead of throwing
+    return generateFallbackVideoTags(fileName);
   }
 }
