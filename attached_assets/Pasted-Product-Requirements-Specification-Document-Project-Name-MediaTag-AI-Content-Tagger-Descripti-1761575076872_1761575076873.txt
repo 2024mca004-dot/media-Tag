@@ -1,0 +1,81 @@
+Product Requirements & Specification Document
+Project Name
+MediaTag - AI Content Tagger
+Description
+MediaTag is an open-source tool enabling media teams to generate relevant tags for articles or videos
+using generative AI. Users upload content, and the system suggests tags to improve content
+organization and discoverability.
+1. Goals & Objectives
+Goal Description
+Automated Tag Generation Suggest relevant tags for uploaded articles/videos
+User-Friendly Interface Simple, intuitive UI for non-technical users
+Open-Source Codebase available under a permissive open-source license
+Easy Integration Modular design for integration with existing workflows
+2. Core Features
+Feature Description
+Content Upload Users upload text (articles) or video files
+AI Tag Suggestion System generates and displays relevant tags using generative AI
+Tag Editing Users can add, remove, or edit suggested tags before finalizing
+Download/Export Tags Users can export tags as CSV or JSON
+API Access REST API for programmatic tag generation
+Open-Source Repository Public codebase with documentation and contribution guidelines
+3. User Stories
+As a… I want to… So that…
+Editor Upload an article or video I can get relevant tags automatically
+Editor Edit or remove suggested tags I can ensure tag accuracy
+Developer Access an API for tag generation I can integrate tagging into my workflow
+Contributor Access the open-source codebase I can contribute or customize the tool
+4. Functional Requirements
+ID Requirement
+FR1 Users can upload text files (.txt, .md) or video files (.mp4, .mov)
+FR2 System extracts text from videos using speech-to-text (for English only)
+FR3 Generative AI suggests 5-10 relevant tags per content item
+FR4 Users can edit, add, or remove tags before saving/exporting
+FR5 Tags can be exported as CSV or JSON
+FR6 REST API endpoint for tag generation
+FR7 All code and documentation are open-source
+5. Non-Functional Requirements
+ID Requirement
+NFR1 Response time for tag generation < 10 seconds
+NFR2 UI is responsive and accessible
+NFR3 System supports at least 10 concurrent users
+NFR4 Codebase is modular and well-documented
+6. Technical Specifications
+Area Specification
+Frontend React (TypeScript), Material UI or similar
+Backend Node.js (Express), REST API
+AI Service Open-source generative AI model (e.g., HuggingFace Transformers)
+Video-to-Text Open-source speech-to-text (e.g., OpenAI Whisper, Vosk)
+Storage In-memory for MVP; pluggable for future DB integration
+Deployment Dockerized containers, instructions for local and cloud deployment
+Licensing MIT or Apache 2.0
+7. UI/UX Overview
+Upload Page: Drag-and-drop or file picker for articles/videos
+Tag Suggestion Page: Displays suggested tags, allows editing
+Export/Download: Button to export tags
+API Documentation: Simple Swagger/OpenAPI docs
+8. API Specification (Summary)
+POST /api/generate-tags
+Request: { file: <uploaded file> }
+Response: { tags: [ "tag1", "tag2", ... ] }
+9. Open-Source & Community
+Aspect Details
+Repository Public GitHub repo
+Documentation README, API docs, contribution guidelines
+Issue Tracker GitHub Issues
+License MIT or Apache 2.0
+10. Milestones & Deliverables
+Milestone Deliverable
+MVP Release Core features, open-source repo, basic docs
+API & Export REST API, export functionality
+Community Launch Contribution guidelines, issue templates
+11. Out of Scope
+Multilingual support (English only for MVP)
+Advanced tag management (hierarchies, synonyms)
+User authentication/authorization
+12. Acceptance Criteria
+Users can upload content and receive relevant tag suggestions
+Tags are editable and exportable
+REST API is functional and documented
+Codebase is open-source and documented
+End of Document
